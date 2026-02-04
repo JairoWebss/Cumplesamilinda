@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Cumpleaños ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: #000;
+            color: #fff;
+        }
+
+        /* ============================================
+           HOME - SISTEMA SOLAR
+           ============================================ */
+        #home {
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a2e 0%, #16213e 50%, #0f3460 100%);
+            z-index: 1000;
+            transition: opacity 1s ease, transform 1s ease;
+            overflow: hidden;
+        }
+
+        #home.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.1);
+        }
+
+        #home.hidden .planet {
+            pointer-events: none !important;
+            cursor: default !important;
+        }
+
+        #home.hidden .sun {
+            pointer-events: none !important;
+            cursor: default !important;
+        }
+
+        #starCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .solar-system {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+        }
+
+        /* SOL CENTRAL - CON FOTO Y MENSAJE */
+        .sun {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 15;
+            transition: all 0.4s ease;
+            box-shadow: 0 0 80px rgba(255, 215, 0, 0.8), 0 0 120px rgba(255, 165, 0, 0.6);
+            animation: sunPulse 3s ease-in-out infinite;
+            pointer-events: auto;
+        }
+
+        .sun:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 100px rgba(255, 215, 0, 1), 0 0 150px rgba(255, 165, 0, 0.8);
+        }
+
+        .sun-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid rgba(255, 215, 0, 0.5);
+        }
+
+
+        /* ÓRBITAS */
+        .orbit {
+            position: absolute;
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .orbit-1 {
+            width: 400px;
+            height: 400px;
+            animation: rotateOrbit 30s linear infinite;
+        }
+
+        .orbit-2 {
+            width: 550px;
+            height: 550px;
+            animation: rotateOrbit 40s linear infinite reverse;
+        }
+
+        .orbit-3 {
+            width: 700px;
+            height: 700px;
+            animation: rotateOrbit 50s linear infinite;
+        }
+
+        .orbit-4 {
+            width: 850px;
+            height: 850px;
+            animation: rotateOrbit 60s linear infinite reverse;
+        }
+
+        .orbit-5 {
+            width: 1000px;
+            height: 1000px;
+            animation: rotateOrbit 70s linear infinite;
+        }
+
+        /* PLANETAS */
+        .planet {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.4);
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            pointer-events: auto;
+            overflow: hidden;
+        }
+
+        .planet::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: inherit;
+            filter: blur(15px);
+            opacity: 0.5;
+            z-index: -1;
+        }
+
+        .planet:hover {
+            transform: translateX(-50%) scale(1.3);
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.7);
+            z-index: 20;
+        }
+
+        .planet-label {
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+            background: rgba(0, 0, 0, 0.6);
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+        }
+
+        .planet:hover .planet-label {
+            opacity: 1;
+        }
+
+        /* Planetas temáticos */
+        .planet-buffy {
+            background: radial-gradient(circle at 30% 30%, #ff1744, #8b0000, #1a0033);
+        }
+
+        .planet-cats {
+            background: radial-gradient(circle at 30% 30%, #ffeaa7, #fdcb6e, #e17055);
+        }
+
+        .planet-miku {
+            background: radial-gradient(circle at 30% 30%, #00d2ff, #3a7bd5, #ff006e);
+        }
+
+        .planet-gorilla {
+            background: radial-gradient(circle at 30% 30%, #636e72, #2d3436, #1a1a1a);
+        }
+
+        .planet-velociraptor {
+            background: radial-gradient(circle at 30% 30%, #a8e6cf, #88d8a3, #6bc4a3);
+        }
+
+        /* ============================================
+           SECCIONES (OCULTAS INICIALMENTE)
+           ============================================ */
+        section {
+            min-height: 100vh;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        section.active {
+            display: flex;
+            opacity: 1;
+            animation: fadeInSection 1s ease-out;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            z-index: 100;
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        /* 2️⃣ BUFFY / VAMPIROS */
+        #buffy {
+            background: linear-gradient(135deg, #1a0033 0%, #2d1b3d 50%, #1a0033 100%);
+            text-align: center;
+        }
+
+        .buffy-content {
+            max-width: 800px;
+        }
+
+        .buffy-title {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            margin-bottom: 2rem;
+            color: #ff1744;
+            text-shadow: 0 0 20px rgba(255, 23, 68, 0.8);
+        }
+
+        .buffy-text {
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            margin-bottom: 3rem;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .stake-btn {
+            padding: 1.5rem 3rem;
+            font-size: 1.5rem;
+            background: #8b0000;
+            border: 3px solid #ff1744;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(255, 23, 68, 0.5);
+        }
+
+        .stake-btn:hover {
+            background: #ff1744;
+            transform: scale(1.1);
+            box-shadow: 0 0 50px rgba(255, 23, 68, 0.8);
+        }
+
+        .romantic-message {
+            margin-top: 2rem;
+            font-size: clamp(1.1rem, 2.5vw, 1.8rem);
+            color: #ff6b9d;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .romantic-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 3️⃣ GATOS */
+        #cats {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 50%, #e17055 100%);
+            color: #2d3436;
+        }
+
+        .cats-title {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            margin-bottom: 3rem;
+            text-align: center;
+            color: #2d3436;
+        }
+
+        .cats-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            max-width: 1200px;
+        }
+
+        .cat {
+            width: 150px;
+            height: 150px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: float 3s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+            overflow: visible;
+        }
+
+        .cat:nth-child(1) { animation-delay: 0s; }
+        .cat:nth-child(2) { animation-delay: 0.5s; }
+        .cat:nth-child(3) { animation-delay: 1s; }
+        .cat:nth-child(4) { animation-delay: 1.5s; }
+
+        .cat:hover {
+            transform: scale(1.3) rotate(15deg);
+        }
+
+        .cat img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+            display: block;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cat-message {
+            position: absolute;
+            bottom: calc(100% + 15px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1rem 1.5rem;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            color: #2d3436;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            white-space: nowrap;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            min-width: max-content;
+        }
+
+        .cat-message.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-10px);
+        }
+
+        /* 4️⃣ HATSUNE MIKU */
+        #miku {
+            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 50%, #ff006e 100%);
+            text-align: center;
+        }
+
+        .miku-content {
+            max-width: 800px;
+        }
+
+        .miku-title {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, #00d2ff, #ff006e, #00d2ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s infinite;
+        }
+
+        .miku-text {
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            margin-bottom: 3rem;
+            color: #fff;
+            line-height: 1.6;
+        }
+
+
+        /* 5️⃣ GORILA */
+        #gorilla {
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 50%, #2d3436 100%);
+            text-align: center;
+        }
+
+        .gorilla-content {
+            max-width: 800px;
+        }
+
+        .gorilla-emoji {
+            width: 400px;
+            height: 400px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .gorilla-emoji:hover {
+            transform: scale(1.1);
+        }
+
+        .gorilla-emoji.clicked {
+            animation: gorillaDance 1s ease-in-out;
+        }
+
+        .gorilla-message {
+            margin-top: 2rem;
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            color: #ff6b9d;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .gorilla-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 6️⃣ VELOCIRAPTOR */
+        #velociraptor {
+            background: linear-gradient(135deg, #a8e6cf 0%, #88d8a3 50%, #a8e6cf 100%);
+            color: #2d3436;
+        }
+
+        .velociraptor-content {
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .velociraptor-title {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            margin-bottom: 2rem;
+            color: #2d3436;
+        }
+
+        .velociraptor-emoji {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 2rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .game-area {
+            width: 100%;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            margin: 2rem 0;
+            border: 3px solid #2d3436;
+        }
+
+        .heart-target {
+            position: absolute;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            user-select: none;
+        }
+
+        .heart-target:hover {
+            transform: scale(1.2);
+        }
+
+        .game-message {
+            margin-top: 2rem;
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            color: #2d3436;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .game-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .score {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #2d3436;
+        }
+
+        /* 7️⃣ MENSAJE DEL SOL */
+        #sun-message {
+            background: linear-gradient(135deg, #0a0a2e 0%, #16213e 50%, #0f3460 100%);
+            text-align: center;
+        }
+
+        .sun-message-content {
+            max-width: 900px;
+            padding: 2rem;
+        }
+
+        .sun-message-title {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            margin-bottom: 2rem;
+            color: #ffd3b6;
+            text-shadow: 0 0 20px rgba(255, 211, 182, 0.8);
+        }
+
+        .sun-message-text-content {
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            line-height: 2;
+            color: #fff;
+            white-space: pre-line;
+            text-align: left;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* 8️⃣ FINAL */
+        #final {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            text-align: center;
+        }
+
+        .final-content {
+            max-width: 900px;
+        }
+
+        .final-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 3rem;
+            background: linear-gradient(45deg, #fff, #ffd3b6, #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .letter {
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            line-height: 2;
+            color: #fff;
+            opacity: 0;
+            animation: typeLetter 0.1s forwards;
+        }
+
+        /* ============================================
+           ANIMACIÓN DE VIAJE
+           ============================================ */
+        .travel-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 0%, #000 100%);
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            animation: travelAnimation 2s ease-in-out;
+        }
+
+        /* ANIMACIONES */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInSection {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes sunPulse {
+            0%, 100% {
+                box-shadow: 0 0 80px rgba(255, 215, 0, 0.8), 0 0 120px rgba(255, 165, 0, 0.6);
+            }
+            50% {
+                box-shadow: 0 0 100px rgba(255, 215, 0, 1), 0 0 150px rgba(255, 165, 0, 0.8);
+            }
+        }
+
+        @keyframes rotateOrbit {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @keyframes travelAnimation {
+            0% {
+                opacity: 0;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.5);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(2);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-30px);
+            }
+        }
+
+        @keyframes shimmer {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes gorillaDance {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-50px) rotate(-15deg);
+            }
+            50% {
+                transform: translateY(-100px) rotate(0deg);
+            }
+            75% {
+                transform: translateY(-50px) rotate(15deg);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        @keyframes typeLetter {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* RESPONSIVE */
+        /* Mobile - hasta 480px */
+        @media (max-width: 480px) {
+            .sun {
+                width: 150px;
+                height: 150px;
+            }
+
+            .orbit-1 {
+                width: 250px;
+                height: 250px;
+            }
+
+            .orbit-2 {
+                width: 320px;
+                height: 320px;
+            }
+
+            .orbit-3 {
+                width: 390px;
+                height: 390px;
+            }
+
+            .orbit-4 {
+                width: 460px;
+                height: 460px;
+            }
+
+            .orbit-5 {
+                width: 530px;
+                height: 530px;
+            }
+
+            .planet {
+                width: 60px;
+                height: 60px;
+            }
+
+            .planet img {
+                width: 100%;
+                height: 100%;
+            }
+
+            section {
+                padding: 0.5rem;
+            }
+
+            .cats-title {
+                font-size: 1.2rem !important;
+                margin-bottom: 1.5rem !important;
+                padding: 0 1rem;
+            }
+
+            .cats-container {
+                gap: 1rem;
+                padding: 0 0.5rem;
+            }
+
+            .cat {
+                width: 80px;
+                height: 80px;
+            }
+
+            .cat-message {
+                font-size: 0.9rem;
+                padding: 0.7rem 1rem;
+                white-space: normal;
+                max-width: 200px;
+                text-align: center;
+            }
+
+            .buffy-title, .miku-title, .velociraptor-title {
+                font-size: 1.5rem !important;
+            }
+
+            .buffy-text, .miku-text {
+                font-size: 1rem !important;
+                padding: 0 1rem;
+            }
+
+            .gorilla-emoji {
+                width: 200px;
+                height: 200px;
+            }
+
+            .velociraptor-emoji {
+                width: 150px;
+                height: 150px;
+            }
+
+            .game-area {
+                height: 250px;
+            }
+
+            .heart-target {
+                font-size: 1.5rem;
+            }
+
+            .back-btn {
+                top: 0.5rem;
+                left: 0.5rem;
+                padding: 0.6rem 1rem;
+                font-size: 0.8rem;
+            }
+
+            .stake-btn {
+                padding: 1rem 2rem;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Tablet - 481px a 768px */
+        @media (min-width: 481px) and (max-width: 768px) {
+            .sun {
+                width: 180px;
+                height: 180px;
+            }
+
+            .orbit-1 {
+                width: 300px;
+                height: 300px;
+            }
+
+            .orbit-2 {
+                width: 400px;
+                height: 400px;
+            }
+
+            .orbit-3 {
+                width: 500px;
+                height: 500px;
+            }
+
+            .orbit-4 {
+                width: 600px;
+                height: 600px;
+            }
+
+            .orbit-5 {
+                width: 700px;
+                height: 700px;
+            }
+
+            .planet {
+                width: 80px;
+                height: 80px;
+            }
+
+            section {
+                padding: 1rem;
+            }
+
+            .cats-title {
+                font-size: 1.8rem !important;
+            }
+
+            .cats-container {
+                gap: 1.5rem;
+            }
+
+            .cat {
+                width: 120px;
+                height: 120px;
+            }
+
+            .cat-message {
+                font-size: 1rem;
+                padding: 0.8rem 1.2rem;
+            }
+
+            .gorilla-emoji {
+                width: 300px;
+                height: 300px;
+            }
+
+            .velociraptor-emoji {
+                width: 180px;
+                height: 180px;
+            }
+
+            .game-area {
+                height: 300px;
+            }
+
+            .back-btn {
+                top: 1rem;
+                left: 1rem;
+                padding: 0.8rem 1.5rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Desktop pequeño - 769px a 1024px */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .cats-container {
+                gap: 1.8rem;
+            }
+
+            .cat {
+                width: 140px;
+                height: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HOME - SISTEMA SOLAR -->
+    <div id="home">
+        <canvas id="starCanvas"></canvas>
+        <div class="solar-system">
+            <!-- SOL CENTRAL CON FOTO -->
+            <div class="sun" onclick="travelToPlanet('sun-message')">
+                <img src="samjai.png" alt="Nosotros" class="sun-image">
+            </div>
+
+            <!-- ÓRBITA 1 -->
+            <div class="orbit orbit-1">
+                <div class="planet planet-buffy" onclick="travelToPlanet('buffy')">
+                    <img src="Buffy.png" alt="Buffy" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    <span class="planet-label">Vampiros</span>
+                </div>
+            </div>
+
+            <!-- ÓRBITA 2 -->
+            <div class="orbit orbit-2">
+                <div class="planet planet-cats" onclick="travelToPlanet('cats')">
+                    <img src="Gatos.png" alt="Gatos" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    <span class="planet-label">Gatos</span>
+                </div>
+            </div>
+
+            <!-- ÓRBITA 3 -->
+            <div class="orbit orbit-3">
+                <div class="planet planet-miku" onclick="travelToPlanet('miku')">
+                    <img src="Miku.png" alt="Miku" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    <span class="planet-label">Miku</span>
+                </div>
+            </div>
+
+            <!-- ÓRBITA 4 -->
+            <div class="orbit orbit-4">
+                <div class="planet planet-gorilla" onclick="travelToPlanet('gorilla')">
+                    <img src="Gorilla.png" alt="Gorila" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    <span class="planet-label">Gorila</span>
+                </div>
+            </div>
+
+            <!-- ÓRBITA 5 -->
+            <div class="orbit orbit-5">
+                <div class="planet planet-velociraptor" onclick="travelToPlanet('velociraptor')">
+                    <img src="Dinosaurios.png" alt="Dinosaurio" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    <span class="planet-label">Dinosaurio</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2️⃣ BUFFY / VAMPIROS -->
+    <section id="buffy">
+        <button class="back-btn" onclick="returnToHome()">← Volver al Universo</button>
+        <div class="buffy-content">
+            <h2 class="buffy-title">🧛 Mi bella buffy...</h2>
+            <p class="buffy-text">Mi bella buffy Mathis te he visto cuando eras fuerte y cuando te sentias rota, y 
+                en cada version de ti, me he vuelto a enamorar 
+                Los demas pueden ver a la heroína o a la que siempre puede con todo, pero yo veo tu fuego,
+                 tu miedo y tu increíble valentia.
+                Eres la Elegida igual que buffy, no porque el destino lo diga, sino porque nadie en este mundo brilla como
+                 tu. Y yo estoy aqui, 
+                siempre, para ser tu sombra y tu escudo... aunque toda Sunnydale se vaya al demonio esta noche, siempre
+            estare a tu lado.</p>
+            <button class="stake-btn" onclick="clavarEstaca()">Clavar Estaca</button>
+            <div class="romantic-message" id="buffyMessage"></div>
+        </div>
+    </section>
+
+    <!-- 3️⃣ GATOS -->
+    <section id="cats">
+        <button class="back-btn" onclick="returnToHome()">← Volver al Universo</button>
+        <h2 class="cats-title">Pinkychula y Mandachula te envian muchas felicitaciones</h2>
+        <div class="cats-container">
+            <div class="cat" onclick="showCatMessage(this, 0)"><img src="gato1.png" alt="Gato"></div>
+            <div class="cat" onclick="showCatMessage(this, 1)"><img src="gato2.png" alt="Gato"></div>
+            <div class="cat" onclick="showCatMessage(this, 2)"><img src="gato3.png" alt="Gato"></div>
+            <div class="cat" onclick="showCatMessage(this, 3)"><img src="gato4.png" alt="Gato"></div>
+        </div>
+    </section>
+
+    <!-- 4️⃣ HATSUNE MIKU -->
+    <section id="miku">
+        <button class="back-btn" onclick="returnToHome()">← Volver al Universo</button>
+        <div class="miku-content">
+            <h2 class="miku-title">Hatsune Miku</h2>
+            <p class="miku-text">Si Miku cantara sobre nosotros, sería mi canción favorita...
+                No me importa si no sacamos un Perfect o si la canción es de las difíciles para mi, 
+                pasar el rato contigo ya es un Full Combo (algun dia te ganare en hatsune miku jeje)
+            </p>
+        </div>
+    </section>
+
+    <!-- 5️⃣ GORILA -->
+    <section id="gorilla">
+        <button class="back-btn" onclick="returnToHome()">← Volver al Universo</button>
+        <div class="gorilla-content">
+            <div class="gorilla-emoji" id="gorillaEmoji" onclick="gorilaClick()">
+                <img src="Gorilla.png" alt="Gorila" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+            <div class="gorilla-message" id="gorillaMessage"></div>
+        </div>
+    </section>
+
+    <!-- 6️⃣ VELOCIRAPTOR -->
+    <section id="velociraptor">
+        <button class="back-btn" onclick="returnToHome()">← Volver al Universo</button>
+        <div class="velociraptor-content">
+            <h2 class="velociraptor-title">🦖 Dinosamiku Cute</h2>
+            <div class="velociraptor-emoji">
+                <img src="Dinosaurios.png" alt="Velociraptor" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+            <div class="score" id="score">Atrapa el corazón: 0</div>
+            <div class="game-area" id="gameArea"></div>
+            <div class="game-message" id="gameMessage"></div>
+        </div>
+    </section>
+
+    <!-- 7️⃣ MENSAJE DEL SOL -->
+    <section id="sun-message">
+        <button class="back-btn" onclick="returnToHome()">← Volver al Universo</button>
+        <div class="sun-message-content">
+            <h2 class="sun-message-title">💖 Feliz Cumpleaños 💖</h2>
+            <video id="sunVideo" controls playsinline style="width: 100%; max-width: 800px; height: auto; border-radius: 15px; margin-bottom: 2rem; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);">
+                <source src="WhatsApp Video 2026-02-04 at 12.19.33 AM.mp4" type="video/mp4">
+                Tu navegador no soporta el elemento de video.
+            </video>
+            <div class="sun-message-text-content" id="sunMessageTextContent"></div>
+        </div>
+    </section>
+
+
+    <script>
+        // ============================================
+        // CANVAS DE ESTRELLAS PARA EL HOME
+        // ============================================
+        const canvas = document.getElementById('starCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Crear estrellas
+        const stars = [];
+        const numStars = 200;
+
+        class Star {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speed = Math.random() * 0.5 + 0.1;
+                this.opacity = Math.random();
+            }
+
+            update() {
+                this.y += this.speed;
+                if (this.y > canvas.height) {
+                    this.y = 0;
+                    this.x = Math.random() * canvas.width;
+                }
+                this.opacity += 0.01;
+                if (this.opacity > 1) this.opacity = 0;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        // Inicializar estrellas
+        for (let i = 0; i < numStars; i++) {
+            stars.push(new Star());
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+            requestAnimationFrame(animateStars);
+        }
+
+        animateStars();
+
+        // ============================================
+        // SOL - MENSAJE FINAL
+        // ============================================
+        const finalText = `Feliz cumpleaños, mi amor
+
+Te hice este regalito de un universo que te representa un poco
+
+espero que te guste mucho mi amor, sabes que siempre estoy para ti,
+Se que no siempre he hecho las cosas bien y que hemos tenido momentos difíciles donde meti la pata,
+Pero tambien se que los momentos buenos contigo son lo mas real que tengo.
+
+cuando me dejaste con alopecia..., cuando me pagaste jugando a adivinar la bandera...,
+cuando lloraste con tu regalo adelantado que te di de pandora..., cuando arianne te dijo cagona jajaja,
+cuando bailamos en medio de la plaza 24 de septiembre..., cuando fuimos al cine juntos a mirar superman y 
+muchos recuerdos mas que tenemos juntos...
+
+Te amo más de lo que las palabras pueden expresar, te deseo un muy feliz cumpleaños mi cambita preciosa`;
+
+        // Función para inicializar el mensaje del sol cuando se abre la sección
+        function initSunMessage() {
+            const sunMessageTextContent = document.getElementById('sunMessageTextContent');
+            
+            if (sunMessageTextContent) {
+                sunMessageTextContent.textContent = finalText;
+            }
+            
+            // El video quedará en pausa, el usuario debe darle play manualmente
+        }
+
+        // ============================================
+        // SISTEMA DE NAVEGACIÓN - VIAJE A PLANETAS
+        // ============================================
+        function travelToPlanet(planetId) {
+            // Prevenir clics si el home ya está oculto
+            const home = document.getElementById('home');
+            if (home.classList.contains('hidden')) {
+                return;
+            }
+
+            const section = document.getElementById(planetId);
+            if (!section) {
+                return;
+            }
+
+            // Deshabilitar todos los planetas y el sol inmediatamente
+            const planets = document.querySelectorAll('.planet');
+            planets.forEach(planet => {
+                planet.style.pointerEvents = 'none';
+                planet.style.cursor = 'default';
+            });
+            const sun = document.querySelector('.sun');
+            if (sun) {
+                sun.style.pointerEvents = 'none';
+                sun.style.cursor = 'default';
+            }
+
+            // Crear efecto de viaje
+            const travelEffect = document.createElement('div');
+            travelEffect.className = 'travel-effect';
+            document.body.appendChild(travelEffect);
+
+            // Ocultar home y mostrar sección
+            setTimeout(() => {
+                home.classList.add('hidden');
+                section.classList.add('active');
+                
+                // Remover efecto de viaje
+                setTimeout(() => {
+                    travelEffect.remove();
+                }, 2000);
+
+                // Inicializar contenido específico de la sección
+                if (planetId === 'velociraptor' && !window.gameStarted) {
+                    startGame();
+                    window.gameStarted = true;
+                } else if (planetId === 'sun-message') {
+                    initSunMessage();
+                }
+            }, 500);
+        }
+
+        function returnToHome() {
+            // Ocultar todas las secciones
+            document.querySelectorAll('section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Mostrar home y reactivar planetas y sol
+            setTimeout(() => {
+                const home = document.getElementById('home');
+                home.classList.remove('hidden');
+                
+                // Reactivar todos los planetas y el sol
+                const planets = document.querySelectorAll('.planet');
+                planets.forEach(planet => {
+                    planet.style.pointerEvents = 'auto';
+                    planet.style.cursor = 'pointer';
+                });
+                const sun = document.querySelector('.sun');
+                if (sun) {
+                    sun.style.pointerEvents = 'auto';
+                    sun.style.cursor = 'pointer';
+                }
+            }, 300);
+
+            // Detener juego si está activo
+            if (window.heartInterval) {
+                clearInterval(window.heartInterval);
+                window.heartInterval = null;
+                const gameArea = document.getElementById('gameArea');
+                if (gameArea) {
+                    const heart = gameArea.querySelector('.heart-target');
+                    if (heart) heart.remove();
+                }
+                window.score = 0;
+                const scoreDisplay = document.getElementById('score');
+                if (scoreDisplay) scoreDisplay.textContent = 'Atrapa el corazón: 0';
+                window.gameStarted = false;
+            }
+
+            // Pausar video del sol si está reproduciéndose
+            const sunVideo = document.getElementById('sunVideo');
+            if (sunVideo) {
+                sunVideo.pause();
+                sunVideo.currentTime = 0;
+            }
+        }
+
+        // ============================================
+        // 2️⃣ BUFFY - CLAVAR ESTACA
+        // ============================================
+        const romanticMessages = [
+            "Aunque fuera inmortal, cada día contigo sería mi eternidad favorita",
+            "Si fuera vampiro, bebería de tu amor en lugar de sangre 🧛",
+            "Ni la inmortalidad podría compararse con un segundo a tu lado",
+            "Eres mi sol, y yo sería el vampiro que se atreve a amarte bajo la luz del día",
+        ];
+
+        function clavarEstaca() {
+            const messageDiv = document.getElementById('buffyMessage');
+            const randomMessage = romanticMessages[Math.floor(Math.random() * romanticMessages.length)];
+            messageDiv.textContent = randomMessage;
+            messageDiv.classList.add('show');
+            
+            setTimeout(() => {
+                messageDiv.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    messageDiv.style.transform = 'scale(1)';
+                }, 200);
+            }, 100);
+        }
+
+        // ============================================
+        // 3️⃣ GATOS - MENSAJES ESPECÍFICOS
+        // ============================================
+        const catMessages = [
+            "Miau = Te amo",           // gato 1 (índice 0)
+            "Necesito dieta plis",     // gato 2 (índice 1)
+            "Miau= Mi papi jairo es el mejor", // gato 3 (índice 2)
+            "feliz cumpleaños sami 💖" // gato 4 (índice 3)
+        ];
+
+        function showCatMessage(catElement, index) {
+            // Prevenir múltiples clics rápidos
+            if (catElement.dataset.processing === 'true') {
+                return;
+            }
+            catElement.dataset.processing = 'true';
+
+            // Remover mensaje existente si hay
+            const existingMessage = catElement.querySelector('.cat-message');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+
+            // Validar índice
+            if (index < 0 || index >= catMessages.length) {
+                catElement.dataset.processing = 'false';
+                return;
+            }
+
+            // Obtener mensaje
+            const message = catMessages[index];
+            if (!message) {
+                catElement.dataset.processing = 'false';
+                return;
+            }
+
+            // Crear y agregar mensaje
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'cat-message';
+            messageDiv.textContent = message;
+            catElement.appendChild(messageDiv);
+
+            // Forzar reflow para asegurar que el elemento se renderice
+            void messageDiv.offsetHeight;
+
+            // Mostrar mensaje inmediatamente
+            requestAnimationFrame(() => {
+                messageDiv.classList.add('show');
+            });
+
+            // Ocultar y remover mensaje después de 3 segundos
+            setTimeout(() => {
+                messageDiv.classList.remove('show');
+                setTimeout(() => {
+                    if (messageDiv && messageDiv.parentNode) {
+                        messageDiv.remove();
+                    }
+                    catElement.dataset.processing = 'false';
+                }, 300);
+            }, 3000);
+
+            // Animación del gato
+            const originalTransform = catElement.style.transform;
+            catElement.style.transform = 'scale(1.2) rotate(360deg)';
+            setTimeout(() => {
+                catElement.style.transform = originalTransform || '';
+            }, 500);
+        }
+
+
+        // ============================================
+        // 5️⃣ GORILA - ANIMACIÓN DIVERTIDA
+        // ============================================
+        function gorilaClick() {
+            const gorilla = document.getElementById('gorillaEmoji');
+            const message = document.getElementById('gorillaMessage');
+
+            gorilla.classList.add('clicked');
+            message.textContent = 'Por ti babys me convierto en un gorila espalda plateada🦍💖';
+            message.classList.add('show');
+
+            setTimeout(() => {
+                gorilla.classList.remove('clicked');
+            }, 1000);
+        }
+
+        // ============================================
+        // 6️⃣ VELOCIRAPTOR - MINI-JUEGO
+        // ============================================
+        window.score = 0;
+        window.heartInterval = null;
+        window.gameStarted = false;
+
+        function createHeart() {
+            const gameArea = document.getElementById('gameArea');
+            if (!gameArea) return;
+
+            const existingHeart = gameArea.querySelector('.heart-target');
+            if (existingHeart) {
+                existingHeart.remove();
+            }
+
+            const heart = document.createElement('div');
+            heart.className = 'heart-target';
+            heart.textContent = '💖';
+            heart.style.left = Math.random() * (gameArea.offsetWidth - 50) + 'px';
+            heart.style.top = Math.random() * (gameArea.offsetHeight - 50) + 'px';
+
+            heart.onclick = function() {
+                window.score++;
+                const scoreDisplay = document.getElementById('score');
+                if (scoreDisplay) scoreDisplay.textContent = `Atrapa el corazón: ${window.score}`;
+                heart.remove();
+                
+                if (window.score >= 5) {
+                    const gameMessage = document.getElementById('gameMessage');
+                    if (gameMessage) {
+                        gameMessage.textContent = 'Si fueras un dinosaurio, serias una hermosaurio 🦖💖';
+                        gameMessage.classList.add('show');
+                    }
+                    clearInterval(window.heartInterval);
+                    setTimeout(() => {
+                        window.score = 0;
+                        if (scoreDisplay) scoreDisplay.textContent = 'Atrapa el corazón: 0';
+                        if (gameMessage) gameMessage.classList.remove('show');
+                        startGame();
+                    }, 5000);
+                } else {
+                    createHeart();
+                }
+            };
+
+            gameArea.appendChild(heart);
+        }
+
+        function startGame() {
+            const gameArea = document.getElementById('gameArea');
+            if (!gameArea) return;
+
+            createHeart();
+            window.heartInterval = setInterval(() => {
+                const heart = gameArea.querySelector('.heart-target');
+                if (heart) {
+                    heart.style.left = Math.random() * (gameArea.offsetWidth - 50) + 'px';
+                    heart.style.top = Math.random() * (gameArea.offsetHeight - 50) + 'px';
+                } else {
+                    createHeart();
+                }
+            }, 2000);
+        }
+
+    </script>
+</body>
+</html>
